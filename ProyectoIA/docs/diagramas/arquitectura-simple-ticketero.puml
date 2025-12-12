@@ -1,0 +1,44 @@
+@startuml Sistema Ticketero - Arquitectura Simplificada
+!include <awslib/AWSCommon>
+!include <awslib/AWSSimplified>
+!include <awslib/Compute/all>
+!include <awslib/Database/all>
+!include <awslib/NetworkingContentDelivery/all>
+!include <awslib/ApplicationIntegration/all>
+
+' Configuración para simplicidad
+skinparam linetype ortho
+skinparam backgroundColor white
+skinparam defaultFontSize 14
+skinparam padding 3
+
+' Actores
+actor "Usuario" as user
+actor "Ejecutivo" as exec
+
+' Componentes principales (máximo 5 según Rule #1)
+CloudFront(web, "CloudFront", "Interfaz Web")
+ECSService(app, "ECS Fargate", "Aplicación Spring Boot\n(Lógica de Negocio)")
+RDSPostgreSQL(db, "RDS PostgreSQL", "Base de Datos")
+SQS(queue, "SQS", "Cola de Mensajes")
+GenericSaaSService(telegram, "Telegram API", "Notificaciones")
+
+' Flujo principal (izquierda a derecha)
+user -right-> web : "1. Crear ticket"
+web -right-> app : "2. Procesar"
+app -right-> db : "3. Guardar"
+app -down-> queue : "4. Encolar"
+queue -right-> telegram : "5. Notificar"
+
+' Flujo de consulta
+exec -up-> web : "Consultar estado"
+
+' Agrupación visual simple
+rectangle "AWS Cloud" {
+    web
+    app
+    db
+    queue
+}
+
+@enduml

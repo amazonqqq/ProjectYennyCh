@@ -1,0 +1,135 @@
+{
+  "info": {
+    "name": "Sistema Ticketero API",
+    "description": "Colección de endpoints para el sistema de tickets",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Tickets",
+      "item": [
+        {
+          "name": "Crear Ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nationalId\": \"12345678\",\n  \"mensajeInicial\": \"Necesito ayuda con mi consulta sobre el servicio\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/tickets",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tickets"]
+            }
+          }
+        },
+        {
+          "name": "Buscar Ticket por Código",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/tickets/{{ticket_code}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tickets", "{{ticket_code}}"]
+            }
+          }
+        },
+        {
+          "name": "Buscar Tickets por National ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/tickets?nationalId={{national_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tickets"],
+              "query": [
+                {
+                  "key": "nationalId",
+                  "value": "{{national_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Actualizar Estado de Ticket",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/api/tickets/{{ticket_code}}/status?status=CERRADO",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tickets", "{{ticket_code}}", "status"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "CERRADO"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mensajes",
+      "item": [
+        {
+          "name": "Agregar Mensaje",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoReferencia\": \"{{ticket_code}}\",\n  \"contenido\": \"Respuesta del ejecutivo de atención al cliente\",\n  \"enviadoPor\": \"EJECUTIVO\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/mensajes",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mensajes"]
+            }
+          }
+        },
+        {
+          "name": "Obtener Mensajes por Ticket",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/mensajes/ticket/{{ticket_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mensajes", "ticket", "{{ticket_id}}"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "ticket_code",
+      "value": "TK12345678"
+    },
+    {
+      "key": "national_id",
+      "value": "12345678"
+    },
+    {
+      "key": "ticket_id",
+      "value": "1"
+    }
+  ]
+}

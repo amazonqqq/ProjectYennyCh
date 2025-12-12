@@ -1,0 +1,99 @@
+@startuml Sistema Ticketero - Arquitectura AWS
+!include <awslib/AWSCommon>
+!include <awslib/AWSSimplified>
+!include <awslib/Compute/all>
+!include <awslib/Database/all>
+!include <awslib/NetworkingContentDelivery/all>
+!include <awslib/ApplicationIntegration/all>
+!include <awslib/SecurityIdentityCompliance/all>
+!include <awslib/Storage/all>
+!include <awslib/Analytics/all>
+
+' Configuración del diagrama
+skinparam linetype ortho
+skinparam backgroundColor white
+skinparam defaultFontSize 12
+
+' Definición de actores y grupos
+actor "Usuario\n(Cliente)" as user
+actor "Ejecutivo\n(Banco)" as exec
+actor "Supervisor" as supervisor
+
+' Zona de Internet
+rectangle "Internet" as internet {
+    CloudFront(cdn, "CloudFront", "Distribución de Contenido")
+}
+
+' Zona AWS - VPC
+rectangle "AWS VPC - Zona de Aplicación" as vpc {
+    
+    ' Load Balancer y API Gateway
+    ApplicationLoadBalancer(alb, "Application\nLoad Balancer", "Balanceador de Carga")
+    APIGateway(api, "API Gateway", "Enrutamiento de APIs")
+    
+    ' Zona de Compute
+    rectangle "Capa de Aplicación" as compute_zone {
+        ECSService(ecs, "ECS Fargate", "Contenedores\nSpring Boot")
+        note right of ecs
+            - Ticket Service
+            - Notification Service
+            - Queue Management
+        end note
+    }
+    
+    ' Zona de Datos
+    rectangle "Capa de Persistencia" as data_zone {
+        RDSPostgreSQL(rds, "RDS PostgreSQL", "Base de Datos\nPrincipal")
+        ElastiCacheRedis(redis, "ElastiCache\nRedis", "Cache y Sesiones")
+    }
+    
+    ' Zona de Mensajería
+    rectangle "Capa de Integración" as messaging_zone {
+        SQS(sqs, "Amazon SQS", "Cola de Mensajes\nTelegram")
+        EventBridge(events, "EventBridge", "Eventos del Sistema")
+    }
+}
+
+' Servicios Externos
+rectangle "Servicios Externos" as external {
+    GenericSaaSService(telegram, "Telegram Bot API", "Notificaciones")
+}
+
+' Monitoreo y Logs
+rectangle "Observabilidad" as monitoring {
+    CloudWatch(cw, "CloudWatch", "Métricas y Logs")
+    XRay(xray, "X-Ray", "Trazabilidad")
+}
+
+' Flujos principales - De izquierda a derecha
+user -right-> cdn : "1. Solicitar ticket"
+cdn -right-> alb : "2. Enrutar solicitud"
+alb -right-> api : "3. Validar request"
+api -right-> ecs : "4. Procesar lógica"
+
+' Flujos internos de la aplicación
+ecs -down-> rds : "5. Persistir ticket"
+ecs -down-> redis : "6. Cache estado"
+ecs -right-> sqs : "7. Encolar notificación"
+ecs -down-> events : "8. Publicar evento"
+
+' Flujos de notificación
+sqs -right-> telegram : "9. Enviar mensaje"
+
+' Flujos de consulta
+exec -up-> cdn : "Consultar tickets"
+supervisor -up-> cdn : "Panel monitoreo"
+
+' Flujos de monitoreo
+ecs -down-> cw : "Logs y métricas"
+ecs -down-> xray : "Trazas"
+
+' Estilos y colores
+skinparam rectangle {
+    BackgroundColor<<vpc>> lightblue
+    BackgroundColor<<compute_zone>> lightgreen
+    BackgroundColor<<data_zone>> lightyellow
+    BackgroundColor<<messaging_zone>> lightcoral
+}
+
+@enduml
